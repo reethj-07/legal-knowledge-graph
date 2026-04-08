@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.env
+data/raw/*.pdf
+data/parsed/*.json
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.cursor/
+Assignment_Pdfs/
