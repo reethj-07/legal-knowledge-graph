@@ -23,26 +23,15 @@ from typing import Any
 
 from neo4j import Driver
 
-from src.config import OPENAI_API_KEY, OPENAI_MODEL
+from src.config import LLM_MODEL
+from src.intelligence.llm_client import get_llm_client, is_llm_available
 from src.intelligence.schema_prompt import build_system_prompt
 from src.queries.cypher_templates import TEMPLATES
 
 log = logging.getLogger(__name__)
 
-_client = None
-
 # Maximum self-correction attempts before falling back
 _MAX_RETRIES = 2
-
-
-def _get_client():
-    global _client
-    if not OPENAI_API_KEY:
-        raise RuntimeError("OPENAI_API_KEY not set")
-    if _client is None:
-        from openai import OpenAI
-        _client = OpenAI(api_key=OPENAI_API_KEY)
-    return _client
 
 
 # ---------------------------------------------------------------------------
@@ -200,7 +189,7 @@ def _llm_generate_cypher(
 ) -> str | None:
     """Call the LLM to generate Cypher. Supports self-correction on retry."""
     try:
-        client = _get_client()
+        client = get_llm_client()
         system_prompt = build_system_prompt()
 
         messages = [{"role": "system", "content": system_prompt}]
@@ -223,7 +212,7 @@ def _llm_generate_cypher(
             messages.append({"role": "user", "content": question})
 
         resp = client.chat.completions.create(
-            model=OPENAI_MODEL,
+            model=LLM_MODEL,
             temperature=0,
             messages=messages,
         )
@@ -269,7 +258,7 @@ def generate_cypher(
         return TEMPLATES[name], params, "template"
 
     # Step 3: LLM generation with self-correction loop
-    if OPENAI_API_KEY:
+    if is_llm_available():
         cypher = _llm_generate_cypher(question, driver)
 
         if cypher and driver:

@@ -12,30 +12,18 @@ import json
 import logging
 from typing import Any
 
-from openai import OpenAI
-
-from src.config import OPENAI_API_KEY, OPENAI_MODEL
+from src.config import LLM_MODEL
+from src.intelligence.llm_client import get_llm_client
 
 log = logging.getLogger(__name__)
-
-_client: OpenAI | None = None
-
-
-def _get_client() -> OpenAI:
-    global _client
-    if not OPENAI_API_KEY:
-        raise RuntimeError("OPENAI_API_KEY is not set — LLM extraction unavailable")
-    if _client is None:
-        _client = OpenAI(api_key=OPENAI_API_KEY)
-    return _client
 
 
 def extract_definitions(section_text: str) -> list[dict[str, str]]:
     """Extract legal definitions from a definitions section (e.g. Section 2)."""
     try:
-        client = _get_client()
+        client = get_llm_client()
         resp = client.chat.completions.create(
-            model=OPENAI_MODEL,
+            model=LLM_MODEL,
             temperature=0,
             response_format={"type": "json_object"},
             messages=[
@@ -61,9 +49,9 @@ def extract_definitions(section_text: str) -> list[dict[str, str]]:
 def classify_amendment_directive(directive_text: str) -> dict[str, str]:
     """Use an LLM to classify an amendment directive into structured fields."""
     try:
-        client = _get_client()
+        client = get_llm_client()
         resp = client.chat.completions.create(
-            model=OPENAI_MODEL,
+            model=LLM_MODEL,
             temperature=0,
             response_format={"type": "json_object"},
             messages=[
@@ -94,9 +82,9 @@ def classify_amendment_directive(directive_text: str) -> dict[str, str]:
 def generate_section_summary(section_data: dict[str, Any]) -> str:
     """Generate a plain-English summary of a section for the graph."""
     try:
-        client = _get_client()
+        client = get_llm_client()
         resp = client.chat.completions.create(
-            model=OPENAI_MODEL,
+            model=LLM_MODEL,
             temperature=0,
             messages=[
                 {

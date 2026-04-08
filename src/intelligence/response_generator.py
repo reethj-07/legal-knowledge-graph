@@ -11,21 +11,10 @@ import json
 import logging
 from typing import Any
 
-from src.config import OPENAI_API_KEY, OPENAI_MODEL
+from src.config import LLM_MODEL
+from src.intelligence.llm_client import get_llm_client, is_llm_available
 
 log = logging.getLogger(__name__)
-
-_client = None
-
-
-def _get_client():
-    global _client
-    if not OPENAI_API_KEY:
-        raise RuntimeError("OPENAI_API_KEY not set")
-    if _client is None:
-        from openai import OpenAI
-        _client = OpenAI(api_key=OPENAI_API_KEY)
-    return _client
 
 
 _SYSTEM_PROMPT = """You are a legal analyst AI that generates precise, structured
@@ -88,7 +77,7 @@ def generate_response(
 
     sources = _extract_sources(graph_data)
 
-    if not OPENAI_API_KEY:
+    if not is_llm_available():
         return _format_without_llm(question, graph_data, cypher_query, query_method, sources)
 
     data_str = json.dumps(graph_data, default=str, ensure_ascii=False)
@@ -96,9 +85,9 @@ def generate_response(
         data_str = data_str[:8000] + "\n... (truncated)"
 
     try:
-        client = _get_client()
+        client = get_llm_client()
         resp = client.chat.completions.create(
-            model=OPENAI_MODEL,
+            model=LLM_MODEL,
             temperature=0,
             messages=[
                 {"role": "system", "content": _SYSTEM_PROMPT},

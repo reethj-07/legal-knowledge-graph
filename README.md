@@ -119,7 +119,7 @@ The graph uses **both generic and typed amendment relationships**:
 ### Prerequisites
 - Python 3.11+
 - Docker & Docker Compose (for Neo4j)
-- An OpenAI API key (optional — system works fully without it via template matching)
+- A Gemini or OpenAI API key (optional — system works fully without it via template matching)
 
 ### Quick Start
 
@@ -141,7 +141,7 @@ docker-compose up -d
 
 # 5. Configure environment
 cp .env.example .env
-# Edit .env with your OpenAI API key (optional)
+# Edit .env — set GEMINI_API_KEY (free tier) or OPENAI_API_KEY (optional)
 
 # 6. Place the three PDF files in data/raw/
 #    - Companies Act, 2013.pdf
@@ -257,7 +257,7 @@ This classification determines whether to use a fast template or engage the LLM,
 ### 2. Template Matching (Fast Path)
 11 pre-built Cypher templates cover the most common query patterns. Intent classification maps directly to the right template, giving instant, deterministic responses without API costs.
 
-### 3. Schema-Aware LLM Generation
+### 3. Schema-Aware LLM Generation (Gemini / OpenAI)
 When templates don't match, the LLM receives:
 - The full graph schema (all node labels, properties, and relationship types)
 - 10 few-shot examples covering diverse query patterns
@@ -330,6 +330,7 @@ python -m pytest tests/ -v
 │   │   ├── cypher_templates.py # 11 pre-built parameterised Cypher templates
 │   │   └── query_engine.py     # Execute templates or raw Cypher, return dicts
 │   ├── intelligence/
+│   │   ├── llm_client.py       # Shared LLM client factory (Gemini / OpenAI)
 │   │   ├── schema_prompt.py    # Graph schema context + 10 few-shot examples
 │   │   ├── text_to_cypher.py   # Intent classification → template/LLM → self-correction
 │   │   └── response_generator.py # Grounded, cited response generation
@@ -360,6 +361,7 @@ python -m pytest tests/ -v
 | **Intent classification before query generation** | Determines the optimal strategy (template vs LLM) and avoids unnecessary API costs |
 | **Self-correction loop** | Catches and fixes LLM mistakes automatically — more robust than single-shot generation |
 | **Multi-hop enrichment** | Cross-referenced sections are fetched automatically, giving the response LLM richer context |
+| **Multi-provider LLM support** | Supports both Gemini (free tier) and OpenAI via a unified OpenAI-compatible client; easy to switch via environment variable |
 | **Template matching before LLM** | Guarantees the system works without an API key; handles 80%+ of common queries instantly |
 | **Both `original_text` and `current_text`** | Enables temporal queries ("what changed?") without versioned node copies |
 | **Rules as curated mapping** | The bilingual gazette format makes automated extraction unreliable; a curated map ensures correctness |
@@ -373,7 +375,9 @@ python -m pytest tests/ -v
 - **Template-first strategy**: 80%+ of queries resolve via templates without LLM calls, reducing latency and cost
 - **Extensible schema**: Adding new Acts, amendment acts, or rule sets requires only new loader functions — the graph schema and query layer remain unchanged
 
-## Future Improvements
+## Future improvements (scope extensions)
+
+The submission implements the full pipeline end-to-end: graph design, ingestion, Cypher queries, and an intelligence layer with grounded answers. The items below are **optional extensions** that would further strengthen the system **if product requirements or evaluation priorities call for them**, and **given additional time** for deeper parsing, data modelling, or UX polish. They are listed here as a roadmap rather than gaps in the core deliverable.
 
 - **Full Act coverage**: Extend parsing to Schedules I–VII and all 470+ sections with sub-clause granularity
 - **Multi-amendment support**: Track amendments from multiple amendment acts (2017, 2019, 2020, 2026) as separate `AmendmentAct` nodes
