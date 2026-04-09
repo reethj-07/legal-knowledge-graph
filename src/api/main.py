@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from typing import AsyncIterator
 
 from fastapi import FastAPI
+from fastapi.responses import RedirectResponse
 from neo4j import Driver
 
 from src.graph.schema import get_driver
@@ -30,6 +31,12 @@ app = FastAPI(
 )
 
 app.include_router(router, prefix="/api")
+
+
+@app.get("/", include_in_schema=False)
+def root() -> RedirectResponse:
+    """OpenAPI lives at /docs — root redirects so the server URL is not a 404."""
+    return RedirectResponse(url="/docs")
 
 
 @app.get("/health")

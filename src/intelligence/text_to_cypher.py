@@ -41,10 +41,12 @@ _MAX_RETRIES = 2
 class QueryIntent:
     SECTION_LOOKUP = "section_lookup"
     AMENDMENT_QUERY = "amendment_query"
+    AMENDMENT_DIFF = "amendment_diff"
+    AMENDMENT_INSERTION = "amendment_insertion"
+    AMENDMENT_DELETION = "amendment_deletion"
     RULE_QUERY = "rule_query"
     FULL_CONTEXT = "full_context"
     CROSS_REFERENCE = "cross_reference"
-    AMENDMENT_DIFF = "amendment_diff"
     KEYWORD_SEARCH = "keyword_search"
     STATISTICS = "statistics"
     GENERAL = "general"
@@ -68,6 +70,10 @@ def classify_intent(question: str) -> tuple[str, dict[str, Any]]:
         entities["keyword"] = keyword
 
     if sec_num:
+        if any(w in q for w in ["insert", "added", "new clause", "new proviso", "new sub-section"]):
+            return QueryIntent.AMENDMENT_INSERTION, entities
+        if any(w in q for w in ["delet", "omit", "removed", "struck"]):
+            return QueryIntent.AMENDMENT_DELETION, entities
         if any(w in q for w in ["substitut", "replac", "diff", "changed from", "old text", "new text", "before and after"]):
             return QueryIntent.AMENDMENT_DIFF, entities
         if any(w in q for w in ["amend", "changed", "modified", "alter"]):
@@ -125,6 +131,8 @@ _INTENT_TO_TEMPLATE: dict[str, str] = {
     QueryIntent.FULL_CONTEXT: "section_full_context",
     QueryIntent.CROSS_REFERENCE: "cross_reference_chain",
     QueryIntent.AMENDMENT_DIFF: "substitutions_with_diff",
+    QueryIntent.AMENDMENT_INSERTION: "insertions",
+    QueryIntent.AMENDMENT_DELETION: "deletions",
     QueryIntent.KEYWORD_SEARCH: "search_sections",
     QueryIntent.STATISTICS: "graph_stats",
 }

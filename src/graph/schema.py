@@ -21,7 +21,6 @@ CONSTRAINTS = [
     "CREATE CONSTRAINT amendment_act_name IF NOT EXISTS FOR (aa:AmendmentAct) REQUIRE aa.name IS UNIQUE",
     "CREATE CONSTRAINT rule_id IF NOT EXISTS FOR (r:Rule) REQUIRE r.uid IS UNIQUE",
     "CREATE CONSTRAINT ruleset_name IF NOT EXISTS FOR (rs:RuleSet) REQUIRE rs.name IS UNIQUE",
-    "CREATE CONSTRAINT definition_uid IF NOT EXISTS FOR (d:Definition) REQUIRE d.uid IS UNIQUE",
     "CREATE CONSTRAINT proviso_uid IF NOT EXISTS FOR (p:Proviso) REQUIRE p.uid IS UNIQUE",
     "CREATE CONSTRAINT explanation_uid IF NOT EXISTS FOR (e:Explanation) REQUIRE e.uid IS UNIQUE",
 ]
@@ -36,7 +35,7 @@ INDEXES = [
 
 ALL_LABELS = [
     "Act", "Chapter", "Section", "SubSection", "Proviso", "Explanation",
-    "Amendment", "AmendmentAct", "Rule", "RuleSet", "Definition",
+    "Amendment", "AmendmentAct", "Rule", "RuleSet",
 ]
 
 

@@ -48,14 +48,14 @@ flowchart TB
 
     subgraph interface ["5. Interfaces"]
         API["FastAPI REST API<br/>(9 endpoints)"]
-        UI["Streamlit Demo UI"]
+        UI["Streamlit Demo UI<br/>(direct Neo4j client)"]
     end
 
     Loader --> kg
     kg --> Engine
     Engine --> ResponseGen
     ResponseGen --> API
-    ResponseGen --> UI
+    Engine --> UI
 ```
 
 ## Graph Schema Design
@@ -249,8 +249,8 @@ RETURN [n IN nodes(path) | n.number + ': ' + n.title] AS chain
 The AI component goes significantly beyond simple API calls — it implements a multi-stage reasoning pipeline:
 
 ### 1. Intent Classification
-Before any query generation, the system classifies the user's question into one of 9 intents:
-- `section_lookup`, `amendment_query`, `rule_query`, `full_context`, `cross_reference`, `amendment_diff`, `keyword_search`, `statistics`, `general`
+Before any query generation, the system classifies the user's question into one of 11 intents:
+- `section_lookup`, `amendment_query`, `amendment_diff`, `amendment_insertion`, `amendment_deletion`, `rule_query`, `full_context`, `cross_reference`, `keyword_search`, `statistics`, `general`
 
 This classification determines whether to use a fast template or engage the LLM, and which graph traversal pattern is most appropriate.
 

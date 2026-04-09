@@ -1,8 +1,9 @@
 """
 Pre-built Cypher query templates for the Legal Knowledge Graph.
 
-Every template is a parameterised Cypher string. Templates cover the four
-required query types plus several utility/traversal patterns.
+Every template is a parameterised Cypher string keyed by name.
+11 templates cover section lookup, amendments (generic + typed), rules,
+full context, search, chapter listing, stats, and cross-reference chains.
 """
 
 # Q1 — Current effective version of a given section
@@ -120,19 +121,22 @@ RETURN s.number AS section_number,
 ORDER BY s.number
 """
 
-# Q9 — Insertions: new content added by amendments
+# Q9 — Insertions: new content added by amendments (optional section filter)
 INSERTIONS = """
 MATCH (s:Section)-[:INSERTS]->(am:Amendment)-[:DEFINED_IN]->(aa:AmendmentAct)
+WHERE $section_number IS NULL OR s.number = $section_number
 RETURN s.number AS section_number,
        s.title  AS title,
        am.description AS description,
+       am.new_text AS new_text,
        aa.name AS amendment_act
 ORDER BY s.number
 """
 
-# Q10 — Deletions/omissions
+# Q10 — Deletions/omissions (optional section filter)
 DELETIONS = """
 MATCH (s:Section)-[:DELETES]->(am:Amendment)-[:DEFINED_IN]->(aa:AmendmentAct)
+WHERE $section_number IS NULL OR s.number = $section_number
 RETURN s.number AS section_number,
        s.title  AS title,
        am.old_text AS deleted_text,
